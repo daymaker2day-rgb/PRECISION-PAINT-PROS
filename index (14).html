@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precision Paint Pros — Color Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1C1F22;
+    --ink-soft:#3A3F44;
+    --paper:#FAFAF8;
+    --paper-dim:#F0EEE7;
+    --line:#DAD6CB;
+    --rust:#A64B2A;
+    --rust-light:#C97250;
+    --blue:#1F4B8F;
+    --blue-light:#4A72B0;
+    --white:#FFFFFF;
+    --ok:#3F5B44;
+    --warn:#9C4A3B;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--rust-light); color:#fff;}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 32px;
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    background:rgba(250,250,248,0.92);
+    backdrop-filter:blur(6px);
+    z-index:50;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brand-mark{
+    width:34px;height:34px;
+    border-radius:3px;
+    background:var(--ink);
+    position:relative;
+    flex-shrink:0;
+  }
+  .brand-mark::before, .brand-mark::after{
+    content:"";
+    position:absolute;
+    background:var(--rust);
+  }
+  .brand-mark::before{ top:50%; left:6px; right:6px; height:2px; transform:translateY(-50%);}
+  .brand-mark::after{ left:50%; top:6px; bottom:6px; width:2px; transform:translateX(-50%);}
+  .brand-name{
+    font-family:'Big Shoulders Display', sans-serif;
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:0.01em;
+    line-height:1;
+  }
+  .brand-name span{ color:var(--rust); }
+  .brand-sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .quote-cta{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .quote-cta a.tel{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ink);
+    text-decoration:none;
+    border-bottom:1px solid var(--line);
+  }
+  .quote-cta a.tel:hover{ border-color:var(--ink); }
+
+  /* ---------- hero ---------- */
+  header.top{
+    max-width:1180px;
+    margin:0 auto;
+    padding:52px 32px 8px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--blue);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:18px;height:1px;
+    background:var(--blue);
+  }
+  h1.wordmark{
+    font-family:'Big Shoulders Display', sans-serif;
+    font-weight:800;
+    font-size:clamp(38px,6vw,66px);
+    line-height:0.96;
+    text-transform:uppercase;
+    letter-spacing:-0.01em;
+    margin:16px 0 14px;
+  }
+  h1.wordmark em{
+    font-style:normal;
+    color:var(--rust);
+  }
+  p.lede{
+    font-size:16px;
+    line-height:1.6;
+    max-width:600px;
+    color:#4B4640;
+    margin:0 0 22px;
+  }
+  .service-pills{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:6px;
+  }
+  .pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px 12px;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- stepper ---------- */
+  .stepper{
+    max-width:1180px;
+    margin:34px auto 0;
+    padding:0 32px;
+    display:flex;
+    gap:0;
+  }
+  .step{
+    flex:1;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 0;
+    border-bottom:3px solid var(--line);
+    position:relative;
+    color:#9a9488;
+    transition:color 200ms ease, border-color 200ms ease;
+  }
+  .step .num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    width:22px;height:22px;
+    border-radius:50%;
+    border:1.5px solid currentColor;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .step .label{
+    font-size:13px;
+    font-weight:600;
+  }
+  .step.active{ color:var(--ink); border-color:var(--rust); }
+  .step.done{ color:var(--ok); border-color:var(--ok); }
+  .step.done .num::before{ content:"✓"; }
+  .step.done .num{ font-size:0; }
+  .step.done .num::before{ font-size:12px; }
+
+  /* ---------- layout ---------- */
+  main{
+    max-width:1180px;
+    margin:0 auto;
+    padding:36px 32px 80px;
+    display:grid;
+    grid-template-columns:420px 1fr;
+    gap:36px;
+  }
+  @media (max-width:920px){
+    main{grid-template-columns:1fr;}
+    .topbar{padding:14px 18px;}
+    header.top{padding:36px 18px 8px;}
+    .stepper{padding:0 18px;}
+    main{padding:28px 18px 60px;}
+  }
+
+  .panel{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:26px;
+  }
+
+  /* ---------- WHEEL ---------- */
+  .wheel-panel{
+    position:sticky;
+    top:78px;
+    align-self:start;
+  }
+  .wheel-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--blue);
+    margin-bottom:18px;
+  }
+  .wheel-stage{
+    position:relative;
+    width:100%;
+    max-width:360px;
+    margin:0 auto;
+    touch-action:none;
+  }
+  .pointer{
+    position:absolute;
+    top:-13px;
+    left:50%;
+    transform:translateX(-50%);
+    width:20px;height:20px;
+    z-index:5;
+  }
+  .pointer::before{
+    content:"";
+    position:absolute;
+    left:50%; top:50%;
+    width:20px; height:2px;
+    background:var(--rust);
+    transform:translate(-50%,-50%);
+  }
+  .pointer::after{
+    content:"";
+    position:absolute;
+    left:50%; top:50%;
+    width:2px; height:20px;
+    background:var(--rust);
+    transform:translate(-50%,-50%);
+  }
+  .pointer .dot{
+    position:absolute;
+    left:50%; top:50%;
+    width:6px; height:6px;
+    border-radius:50%;
+    background:var(--ink);
+    transform:translate(-50%,-50%);
+  }
+  svg#wheel{
+    display:block;
+    width:100%;
+    height:auto;
+    cursor:grab;
+    transition:transform 560ms cubic-bezier(.17,.89,.32,1.24);
+  }
+  svg#wheel.dragging{
+    transition:none;
+    cursor:grabbing;
+  }
+  svg#wheel path.wedge{
+    stroke:var(--white);
+    stroke-width:1.5;
+  }
+  svg#wheel path.wedge:hover{
+    stroke:var(--ink);
+    stroke-width:2;
+  }
+  .hub{ fill:var(--ink); }
+  .hub-ring{ fill:none; stroke:var(--blue); stroke-width:2; stroke-dasharray:2 4; }
+
+  .wheel-controls{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-top:22px;
+  }
+
+  button{
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:0.01em;
+    border-radius:3px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--white);
+    padding:10px 16px;
+    cursor:pointer;
+    transition:transform 120ms ease, background 120ms ease, box-shadow 120ms ease;
+  }
+  button:hover{ transform:translateY(-1px); box-shadow:0 3px 0 rgba(0,0,0,0.08); }
+  button:active{ transform:translateY(0); box-shadow:none; }
+  button.ghost{ background:transparent; color:var(--ink); }
+  button.rust{ background:var(--rust); border-color:var(--rust); color:var(--white); }
+  button.quote-btn{ background:var(--blue); border-color:var(--blue); color:var(--white); }
+  button:disabled{ opacity:0.4; cursor:not-allowed; transform:none; box-shadow:none; }
+
+  .loaded-card{
+    margin-top:24px;
+    border-top:1px dashed var(--line);
+    padding-top:18px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .swatch-chip{
+    width:52px;height:52px;
+    border-radius:3px;
+    border:1px solid rgba(0,0,0,0.15);
+    flex-shrink:0;
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,0.5);
+  }
+  .loaded-text .name{
+    font-family:'Big Shoulders Display', sans-serif;
+    font-weight:700;
+    font-size:20px;
+    text-transform:uppercase;
+  }
+  .loaded-text .hex{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:#6b665f;
+    text-transform:uppercase;
+  }
+  .brush-hint{
+    font-size:12px;
+    color:#6b665f;
+    margin-top:14px;
+    line-height:1.5;
+  }
+
+  /* ---------- RIGHT SIDE ---------- */
+  .tabs{
+    display:flex;
+    gap:2px;
+    margin-bottom:22px;
+    border:1px solid var(--ink);
+    border-radius:3px;
+    width:fit-content;
+    overflow:hidden;
+  }
+  .tabs button{
+    border:none;
+    border-radius:0;
+    background:var(--white);
+    color:var(--ink);
+  }
+  .tabs button.active{ background:var(--ink); color:var(--white); }
+
+  .stage-panel{ min-height:520px; }
+  .stage-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .stage-head h2{
+    font-family:'Big Shoulders Display', sans-serif;
+    font-weight:700;
+    font-size:26px;
+    text-transform:uppercase;
+    margin:0 0 4px;
+  }
+  .stage-head p{
+    margin:0;
+    font-size:13px;
+    color:#6b665f;
+    max-width:420px;
+  }
+  .stage-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+
+  .house-wrap{
+    border:1px solid var(--line);
+    border-radius:3px;
+    overflow:hidden;
+    background:linear-gradient(#BFD8E0,#D7E7E4);
+  }
+  svg#house{ display:block; width:100%; height:auto; }
+  svg#house [data-region]{ cursor:crosshair; transition:fill 200ms ease; }
+  svg#house [data-region]:hover{ filter:brightness(1.06); }
+
+  .region-legend{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:8px;
+    margin-top:16px;
+  }
+  .region-btn{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:9px 10px;
+    cursor:pointer;
+    text-align:left;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-size:12px;
+  }
+  .region-btn:hover{ border-color:var(--ink); }
+  .region-swatch{
+    width:20px;height:20px;
+    border-radius:3px;
+    border:1px solid rgba(0,0,0,0.15);
+    flex-shrink:0;
+  }
+  .region-btn .rlabel{ font-weight:600; display:block; }
+  .region-btn .rhex{ font-family:'IBM Plex Mono',monospace; font-size:10px; color:#7a7568; }
+
+  .drop-zone{
+    border:1.5px dashed var(--line);
+    border-radius:3px;
+    padding:40px 20px;
+    text-align:center;
+    color:#6b665f;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .drop-zone:hover{ border-color:var(--rust); }
+  .drop-zone strong{
+    display:block;
+    color:var(--ink);
+    font-family:'Big Shoulders Display',sans-serif;
+    font-size:20px;
+    text-transform:uppercase;
+    margin-bottom:6px;
+    font-weight:700;
+  }
+  #photoInput{ display:none; }
+  .canvas-wrap{
+    border:1px solid var(--line);
+    border-radius:3px;
+    overflow:hidden;
+    position:relative;
+    background:repeating-conic-gradient(#f0ece2 0% 25%, #e7e1d3 0% 50%) 50% / 20px 20px;
+  }
+  canvas#photoCanvas{ display:block; width:100%; height:auto; cursor:crosshair; }
+  .tolerance-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-top:14px;
+    font-size:12px;
+    color:#4B4640;
+  }
+  .tolerance-row input[type=range]{ flex:1; accent-color:var(--blue); }
+
+  .gallery-panel{ margin-top:28px; }
+  .gallery-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+  }
+  .gallery-head h3{
+    font-family:'Big Shoulders Display',sans-serif;
+    font-size:20px;
+    font-weight:700;
+    text-transform:uppercase;
+    margin:0;
+  }
+  .gallery-empty{
+    font-size:12px;
+    color:#8a8478;
+    border:1px dashed var(--line);
+    border-radius:3px;
+    padding:18px;
+    text-align:center;
+  }
+  .gallery-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(110px,1fr));
+    gap:10px;
+  }
+  .look-card{
+    border:1px solid var(--line);
+    border-radius:3px;
+    overflow:hidden;
+    cursor:pointer;
+    background:var(--white);
+    padding:0;
+    text-align:left;
+  }
+  .look-card:hover{ border-color:var(--ink); transform:none; }
+  .look-preview{ height:64px; display:flex; }
+  .look-preview span{ flex:1; }
+  .look-preview img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .look-meta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    padding:6px 8px;
+    color:#6b665f;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .look-meta button{ background:none; border:none; color:#8a8478; padding:0; font-size:13px; cursor:pointer; }
+  .look-meta button:hover{ color:var(--warn); transform:none; }
+
+  /* ---------- quote banner ---------- */
+  .quote-banner{
+    max-width:1180px;
+    margin:8px auto 0;
+    padding:0 32px 40px;
+  }
+  .quote-inner{
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:4px;
+    padding:30px 34px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+  .quote-inner h3{
+    font-family:'Big Shoulders Display',sans-serif;
+    font-size:24px;
+    text-transform:uppercase;
+    margin:0 0 6px;
+    font-weight:700;
+  }
+  .quote-inner p{
+    margin:0;
+    font-size:13px;
+    color:#C9C4B8;
+    max-width:440px;
+  }
+  .quote-inner .actions{ display:flex; gap:10px; flex-wrap:wrap; }
+  .quote-inner a.btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    text-decoration:none;
+    padding:11px 18px;
+    border-radius:3px;
+    border:1px solid var(--paper);
+  }
+  .quote-inner a.btn.primary{ background:var(--rust); border-color:var(--rust); color:#fff; }
+  .quote-inner a.btn.secondary{ color:var(--paper); }
+
+  footer.site-footer{
+    text-align:center;
+    padding:26px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    color:#a49e90;
+    border-top:1px solid var(--line);
+  }
+  footer.site-footer .addr{ margin-top:4px; }
+
+  @media (prefers-reduced-motion: reduce){
+    svg#wheel, svg#house [data-region]{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <div>
+      <div class="brand-name">PRECISION <span>PAINT PROS</span></div>
+      <div class="brand-sub">Mesa, Arizona · Est. Local Craft</div>
+    </div>
+  </div>
+  <div class="quote-cta">
+    <a class="tel" href="tel:+14805271011">(480) 527-1011</a>
+    <button class="quote-btn" onclick="document.getElementById('quoteBanner').scrollIntoView({behavior:'smooth'})">Get a Free Quote</button>
+  </div>
+</div>
+
+<header class="top">
+  <div class="eyebrow">Color Studio — Measure twice, paint once</div>
+  <h1 class="wordmark">Aim the wheel.<br>See it <em>on the house.</em></h1>
+  <p class="lede">Precision Paint Pros has been finishing Arizona homes for 24 years — stucco, wood, drywall and everything the desert sun beats up. Spin the wheel, load a real paint tone, and paint a sample home or your own photo before a single can gets opened.</p>
+  <div class="service-pills">
+    <span class="pill">Exterior Painting</span>
+    <span class="pill">Trim &amp; Molding</span>
+    <span class="pill">Interior Painting</span>
+    <span class="pill">Interior Staining</span>
+    <span class="pill">Paint Removal</span>
+  </div>
+</header>
+
+<div class="stepper">
+  <div class="step active" id="step1">
+    <div class="num">1</div>
+    <div class="label">Choose a color</div>
+  </div>
+  <div class="step" id="step2">
+    <div class="num">2</div>
+    <div class="label">Paint a surface</div>
+  </div>
+  <div class="step" id="step3">
+    <div class="num">3</div>
+    <div class="label">Save &amp; compare</div>
+  </div>
+</div>
+
+<main>
+  <!-- WHEEL -->
+  <section class="panel wheel-panel">
+    <div class="wheel-label">01 — Load your brush</div>
+    <div class="wheel-stage">
+      <div class="pointer"><div class="dot"></div></div>
+      <svg id="wheel" viewBox="0 0 400 400"></svg>
+    </div>
+    <div class="wheel-controls">
+      <button id="spinBtn" class="rust">Spin the wheel</button>
+      <button id="randomHouseBtn" class="ghost">Surprise combo</button>
+    </div>
+    <div class="loaded-card">
+      <div class="swatch-chip" id="loadedChip"></div>
+      <div class="loaded-text">
+        <div class="name" id="loadedName">—</div>
+        <div class="hex" id="loadedHex">—</div>
+      </div>
+    </div>
+    <p class="brush-hint">Drag the wheel to browse, click a wedge to load it, then click any part of the house — or your photo — to paint it.</p>
+  </section>
+
+  <!-- STAGE -->
+  <section>
+    <div class="tabs">
+      <button id="tabHouse" class="active">Sample home</button>
+      <button id="tabPhoto">Your photo</button>
+    </div>
+
+    <div class="panel stage-panel">
+      <!-- HOUSE MODE -->
+      <div id="houseMode">
+        <div class="stage-head">
+          <div>
+            <h2>02 — Paint the sample home</h2>
+            <p>Click the siding, roof, door, trim or shutters. Each region remembers its own color.</p>
+          </div>
+          <div class="stage-actions">
+            <button class="ghost" id="resetHouseBtn">Reset</button>
+            <button class="ghost" id="downloadHouseBtn">Download PNG</button>
+            <button id="saveHouseLookBtn">Save this look</button>
+          </div>
+        </div>
+        <div class="house-wrap">
+          <svg id="house" viewBox="0 0 600 420" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="region-legend" id="regionLegend"></div>
+      </div>
+
+      <!-- PHOTO MODE -->
+      <div id="photoMode" style="display:none;">
+        <div class="stage-head">
+          <div>
+            <h2>02 — Paint your own photo</h2>
+            <p>Upload a photo of your home, then click a wall, door, or trim to fill that area with your loaded color.</p>
+          </div>
+          <div class="stage-actions">
+            <button class="ghost" id="resetPhotoBtn" disabled>Reset photo</button>
+            <button class="ghost" id="downloadPhotoBtn" disabled>Download PNG</button>
+            <button id="savePhotoLookBtn" disabled>Save this look</button>
+          </div>
+        </div>
+
+        <div id="dropZone" class="drop-zone">
+          <strong>Upload a photo of your home</strong>
+          Click to browse, or drag an image here (JPG or PNG)
+        </div>
+        <input type="file" id="photoInput" accept="image/*">
+
+        <div class="canvas-wrap" id="canvasWrap" style="display:none;">
+          <canvas id="photoCanvas"></canvas>
+        </div>
+
+        <div class="tolerance-row" id="toleranceRow" style="display:none;">
+          <span>Edge sensitivity</span>
+          <input type="range" id="toleranceSlider" min="5" max="80" value="32">
+          <span id="toleranceVal">32</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GALLERY -->
+    <div class="panel gallery-panel">
+      <div class="gallery-head">
+        <h3>03 — Saved looks</h3>
+        <span class="wheel-label" style="margin:0;">Compare combinations</span>
+      </div>
+      <div id="galleryEmpty" class="gallery-empty">No looks saved yet — paint something and click "Save this look".</div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </div>
+  </section>
+</main>
+
+<div class="quote-banner" id="quoteBanner">
+  <div class="quote-inner">
+    <div>
+      <h3>Like a combination? Make it real.</h3>
+      <p>Precision Paint Pros U.S. LLC — licensed Arizona contractor, 24 years serving residential &amp; commercial clients across the Valley. Free quotes, flexible scheduling.</p>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="tel:+14805271011">Call (480) 527-1011</a>
+      <a class="btn secondary" href="https://www.yelp.com/biz/precision-paint-pros-mesa" target="_blank" rel="noopener">See reviews on Yelp</a>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  PRECISION PAINT PROS U.S. LLC
+  <div class="addr">3353 E Flossmoor Ave, Mesa, AZ 85204 · (480) 527-1011</div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- PALETTE ---------------- */
+  const PALETTE = [
+    {name:"Brick Red",       hex:"#9C4A3B"},
+    {name:"Terracotta",      hex:"#C1704A"},
+    {name:"Autumn Clay",     hex:"#C98A4B"},
+    {name:"Golden Wheat",    hex:"#D9A857"},
+    {name:"Buttercream",     hex:"#E8CE8B"},
+    {name:"Sunlit Straw",    hex:"#D8CE7A"},
+    {name:"Fern Green",      hex:"#8A9A5B"},
+    {name:"Sage Whisper",    hex:"#92A183"},
+    {name:"Hunter Green",    hex:"#3F5B44"},
+    {name:"Eucalyptus",      hex:"#6E9083"},
+    {name:"Coastal Mint",    hex:"#A9C4B8"},
+    {name:"Harbor Teal",     hex:"#3E6E68"},
+    {name:"Slate Cyan",      hex:"#4A7C82"},
+    {name:"Storm Blue",      hex:"#4C6E8C"},
+    {name:"Nautical Navy",   hex:"#2C4258"},
+    {name:"Denim Wash",      hex:"#5B76A0"},
+    {name:"Twilight Indigo", hex:"#4A4E7C"},
+    {name:"Dusty Plum",      hex:"#6E5A7C"},
+    {name:"Heather Mauve",   hex:"#8C6E85"},
+    {name:"Antique Lilac",   hex:"#A98CA0"},
+    {name:"Rosewood",        hex:"#8C5468"},
+    {name:"Dusty Rose",      hex:"#C48A8E"},
+    {name:"Blush Clay",      hex:"#D4A398"},
+    {name:"Sandstone",       hex:"#C9B49A"},
+  ];
+  const WEDGE_ANGLE = 360 / PALETTE.length;
+
+  function hexToRgb(hex){
+    const m = hex.replace('#','');
+    return [parseInt(m.substring(0,2),16), parseInt(m.substring(2,4),16), parseInt(m.substring(4,6),16)];
+  }
+  function polar(cx,cy,r,angleDeg){
+    const a = (angleDeg - 90) * Math.PI / 180;
+    return { x: cx + r*Math.cos(a), y: cy + r*Math.sin(a) };
+  }
+  function getAngleFromCenter(dx,dy){
+    return (Math.atan2(dy,dx) * 180/Math.PI + 90 + 360) % 360;
+  }
+  function normalize360(a){ return ((a % 360) + 360) % 360; }
+
+  /* ---------------- stepper ---------------- */
+  const stepEls = { 1: document.getElementById('step1'), 2: document.getElementById('step2'), 3: document.getElementById('step3') };
+  function setStep(n){
+    for(let i=1;i<=3;i++){
+      stepEls[i].classList.remove('active','done');
+      if(i < n) stepEls[i].classList.add('done');
+      else if(i === n) stepEls[i].classList.add('active');
+    }
+  }
+  let hasPainted = false;
+  function markPainted(){
+    if(!hasPainted){ hasPainted = true; setStep(3); }
+  }
+
+  /* ---------------- build the wheel ---------------- */
+  const svgWheel = document.getElementById('wheel');
+  const CX=200, CY=200, R_OUT=196, R_IN=76;
+
+  PALETTE.forEach((c, i) => {
+    const start = i * WEDGE_ANGLE;
+    const end = start + WEDGE_ANGLE;
+    const p1 = polar(CX,CY,R_OUT,start);
+    const p2 = polar(CX,CY,R_OUT,end);
+    const p3 = polar(CX,CY,R_IN,end);
+    const p4 = polar(CX,CY,R_IN,start);
+    const d = `M ${p1.x} ${p1.y} A ${R_OUT} ${R_OUT} 0 0 1 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${R_IN} ${R_IN} 0 0 0 ${p4.x} ${p4.y} Z`;
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', c.hex);
+    path.setAttribute('class','wedge');
+    path.dataset.index = i;
+    path.addEventListener('click', () => { if(!wasDragged) selectWedge(i, true); });
+    svgWheel.appendChild(path);
+  });
+  const hubRing = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  hubRing.setAttribute('cx',CX); hubRing.setAttribute('cy',CY); hubRing.setAttribute('r',R_IN-4);
+  hubRing.setAttribute('class','hub-ring');
+  svgWheel.appendChild(hubRing);
+  const hub = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  hub.setAttribute('cx',CX); hub.setAttribute('cy',CY); hub.setAttribute('r',R_IN-10);
+  hub.setAttribute('class','hub');
+  svgWheel.appendChild(hub);
+  const hubText = document.createElementNS('http://www.w3.org/2000/svg','text');
+  hubText.setAttribute('x',CX); hubText.setAttribute('y',CY+5);
+  hubText.setAttribute('text-anchor','middle');
+  hubText.setAttribute('fill', '#FAFAF8');
+  hubText.setAttribute('font-family',"'IBM Plex Mono', monospace");
+  hubText.setAttribute('font-size','11');
+  hubText.textContent = 'SPIN';
+  svgWheel.appendChild(hubText);
+
+  let currentRotation = 0;
+  let loadedColor = null;
+  let selectedIndex = null;
+  let hasLoadedOnce = false;
+
+  function applyRotation(){ svgWheel.style.transform = `rotate(${currentRotation}deg)`; }
+
+  function selectWedge(index, animate){
+    selectedIndex = ((index % PALETTE.length) + PALETTE.length) % PALETTE.length;
+    const wedgeCenter = selectedIndex * WEDGE_ANGLE + WEDGE_ANGLE/2;
+    let target = -wedgeCenter;
+    if(animate){
+      let delta = normalize360(target - currentRotation);
+      if(delta > 180) delta -= 360;
+      currentRotation = currentRotation + delta;
+    } else {
+      currentRotation = target;
+    }
+    applyRotation();
+    loadColor(PALETTE[selectedIndex]);
+  }
+
+  function loadColor(c){
+    loadedColor = c;
+    document.getElementById('loadedChip').style.background = c.hex;
+    document.getElementById('loadedName').textContent = c.name;
+    document.getElementById('loadedHex').textContent = c.hex;
+    if(!hasLoadedOnce){ hasLoadedOnce = true; if(!hasPainted) setStep(2); }
+  }
+
+  document.getElementById('spinBtn').addEventListener('click', () => {
+    const targetIndex = Math.floor(Math.random() * PALETTE.length);
+    const wedgeCenter = targetIndex * WEDGE_ANGLE + WEDGE_ANGLE/2;
+    const spins = 3 + Math.floor(Math.random()*2);
+    const base = -wedgeCenter;
+    let delta = normalize360(base - currentRotation);
+    currentRotation = currentRotation + delta + spins*360;
+    applyRotation();
+    selectedIndex = targetIndex;
+    setTimeout(() => loadColor(PALETTE[targetIndex]), 900);
+  });
+
+  let dragging = false, wasDragged = false, lastPointerAngle = 0;
+  function pointerPos(evt){
+    const rect = svgWheel.getBoundingClientRect();
+    const scale = 400 / rect.width;
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+    return { x: (clientX - rect.left) * scale, y: (clientY - rect.top) * scale };
+  }
+  function startDrag(evt){
+    dragging = true; wasDragged = false;
+    svgWheel.classList.add('dragging');
+    const p = pointerPos(evt);
+    lastPointerAngle = getAngleFromCenter(p.x-CX, p.y-CY);
+    window.addEventListener('mousemove', onDrag);
+    window.addEventListener('touchmove', onDrag, {passive:false});
+    window.addEventListener('mouseup', endDrag);
+    window.addEventListener('touchend', endDrag);
+  }
+  function onDrag(evt){
+    if(!dragging) return;
+    if(evt.cancelable) evt.preventDefault();
+    const p = pointerPos(evt);
+    const angle = getAngleFromCenter(p.x-CX, p.y-CY);
+    let d = angle - lastPointerAngle;
+    if(d > 180) d -= 360;
+    if(d < -180) d += 360;
+    if(Math.abs(d) > 0.4) wasDragged = true;
+    currentRotation += d;
+    lastPointerAngle = angle;
+    applyRotation();
+  }
+  function endDrag(){
+    if(!dragging) return;
+    dragging = false;
+    svgWheel.classList.remove('dragging');
+    window.removeEventListener('mousemove', onDrag);
+    window.removeEventListener('touchmove', onDrag);
+    window.removeEventListener('mouseup', endDrag);
+    window.removeEventListener('touchend', endDrag);
+    if(wasDragged){
+      const wedgeCenterUnderPointer = normalize360(-currentRotation);
+      let idx = Math.round((wedgeCenterUnderPointer - WEDGE_ANGLE/2) / WEDGE_ANGLE);
+      idx = ((idx % PALETTE.length) + PALETTE.length) % PALETTE.length;
+      selectWedge(idx, true);
+    }
+    setTimeout(() => { wasDragged = false; }, 50);
+  }
+  svgWheel.addEventListener('mousedown', startDrag);
+  svgWheel.addEventListener('touchstart', startDrag, {passive:true});
+
+  selectWedge(2, false);
+
+  /* ---------------- HOUSE MODE ---------------- */
+  const houseColors = { siding:"#E4DECF", roof:"#4A4E4C", door:"#6E5A7C", trim:"#FFFFFF", shutters:"#2C4258" };
+  const REGION_LABELS = { siding:"Siding", roof:"Roof", door:"Front door", trim:"Trim", shutters:"Shutters" };
+
+  const houseSvg = document.getElementById('house');
+  houseSvg.innerHTML = `
+    <rect x="0" y="0" width="600" height="340" fill="#BFD8E0"/>
+    <rect x="0" y="330" width="600" height="90" fill="#7C9473"/>
+    <polygon points="95,192 300,78 505,192" fill="${houseColors.roof}" data-region="roof"/>
+    <rect x="285" y="60" width="24" height="34" fill="${houseColors.roof}" data-region="roof"/>
+    <rect x="120" y="192" width="360" height="188" fill="${houseColors.siding}" data-region="siding"/>
+    <rect x="110" y="186" width="380" height="10" fill="${houseColors.trim}" data-region="trim"/>
+    <rect x="155" y="223" width="70" height="62" fill="${houseColors.trim}" data-region="trim"/>
+    <rect x="163" y="231" width="54" height="46" fill="#CFE3E6"/>
+    <rect x="375" y="223" width="70" height="62" fill="${houseColors.trim}" data-region="trim"/>
+    <rect x="383" y="231" width="54" height="46" fill="#CFE3E6"/>
+    <rect x="139" y="226" width="12" height="58" fill="${houseColors.shutters}" data-region="shutters"/>
+    <rect x="229" y="226" width="12" height="58" fill="${houseColors.shutters}" data-region="shutters"/>
+    <rect x="359" y="226" width="12" height="58" fill="${houseColors.shutters}" data-region="shutters"/>
+    <rect x="449" y="226" width="12" height="58" fill="${houseColors.shutters}" data-region="shutters"/>
+    <rect x="265" y="288" width="70" height="92" fill="${houseColors.trim}" data-region="trim"/>
+    <rect x="272" y="295" width="56" height="85" fill="${houseColors.door}" data-region="door"/>
+    <circle cx="318" cy="340" r="2.6" fill="#2A2A28"/>
+    <rect x="118" y="378" width="364" height="10" fill="#B7ADA0"/>
+  `;
+
+  function paintRegion(region, hex){
+    houseColors[region] = hex;
+    houseSvg.querySelectorAll(`[data-region="${region}"]`).forEach(el => el.setAttribute('fill', hex));
+    renderLegend();
+    markPainted();
+  }
+
+  houseSvg.querySelectorAll('[data-region]').forEach(el => {
+    el.addEventListener('click', () => {
+      if(!loadedColor){ flashHint(); return; }
+      paintRegion(el.dataset.region, loadedColor.hex);
+    });
+  });
+
+  const legendEl = document.getElementById('regionLegend');
+  function renderLegend(){
+    legendEl.innerHTML = '';
+    Object.keys(houseColors).forEach(region => {
+      const btn = document.createElement('button');
+      btn.className = 'region-btn';
+      btn.innerHTML = `<span class="region-swatch" style="background:${houseColors[region]}"></span>
+        <span><span class="rlabel">${REGION_LABELS[region]}</span><span class="rhex">${houseColors[region].toUpperCase()}</span></span>`;
+      btn.addEventListener('click', () => {
+        if(!loadedColor){ flashHint(); return; }
+        paintRegion(region, loadedColor.hex);
+      });
+      legendEl.appendChild(btn);
+    });
+  }
+  renderLegend();
+
+  function flashHint(){
+    const hint = document.querySelector('.brush-hint');
+    hint.style.color = 'var(--warn)';
+    hint.textContent = 'Load a color from the wheel first, then click a region to paint it.';
+    setTimeout(() => {
+      hint.style.color = '';
+      hint.textContent = 'Drag the wheel to browse, click a wedge to load it, then click any part of the house — or your photo — to paint it.';
+    }, 2200);
+  }
+
+  document.getElementById('resetHouseBtn').addEventListener('click', () => {
+    paintRegion('siding', '#E4DECF');
+    paintRegion('roof', '#4A4E4C');
+    paintRegion('door', '#6E5A7C');
+    paintRegion('trim', '#FFFFFF');
+    paintRegion('shutters', '#2C4258');
+  });
+
+  document.getElementById('randomHouseBtn').addEventListener('click', () => {
+    Object.keys(houseColors).forEach(region => {
+      const c = PALETTE[Math.floor(Math.random()*PALETTE.length)];
+      paintRegion(region, c.hex);
+    });
+  });
+
+  document.getElementById('downloadHouseBtn').addEventListener('click', () => {
+    downloadSvgAsPng(houseSvg, 600, 420, 'precision-paint-pros-look.png');
+  });
+
+  document.getElementById('saveHouseLookBtn').addEventListener('click', () => {
+    saveLook({ mode:'house', colors: Object.assign({}, houseColors) });
+  });
+
+  function downloadSvgAsPng(svgEl, w, h, filename){
+    const clone = svgEl.cloneNode(true);
+    clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    const svgStr = new XMLSerializer().serializeToString(clone);
+    const svg64 = btoa(unescape(encodeURIComponent(svgStr)));
+    const img = new Image();
+    img.onload = function(){
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img,0,0,w,h);
+      const a = document.createElement('a');
+      a.href = c.toDataURL('image/png');
+      a.download = filename;
+      a.click();
+    };
+    img.src = 'data:image/svg+xml;base64,' + svg64;
+  }
+
+  /* ---------------- PHOTO MODE ---------------- */
+  const tabHouse = document.getElementById('tabHouse');
+  const tabPhoto = document.getElementById('tabPhoto');
+  const houseMode = document.getElementById('houseMode');
+  const photoMode = document.getElementById('photoMode');
+  tabHouse.addEventListener('click', () => {
+    tabHouse.classList.add('active'); tabPhoto.classList.remove('active');
+    houseMode.style.display = ''; photoMode.style.display = 'none';
+  });
+  tabPhoto.addEventListener('click', () => {
+    tabPhoto.classList.add('active'); tabHouse.classList.remove('active');
+    photoMode.style.display = ''; houseMode.style.display = 'none';
+  });
+
+  const dropZone = document.getElementById('dropZone');
+  const photoInput = document.getElementById('photoInput');
+  const canvasWrap = document.getElementById('canvasWrap');
+  const photoCanvas = document.getElementById('photoCanvas');
+  const ctx = photoCanvas.getContext('2d', { willReadFrequently: true });
+  const toleranceRow = document.getElementById('toleranceRow');
+  const toleranceSlider = document.getElementById('toleranceSlider');
+  const toleranceVal = document.getElementById('toleranceVal');
+  const resetPhotoBtn = document.getElementById('resetPhotoBtn');
+  const downloadPhotoBtn = document.getElementById('downloadPhotoBtn');
+  const savePhotoLookBtn = document.getElementById('savePhotoLookBtn');
+
+  let originalImageData = null;
+
+  dropZone.addEventListener('click', () => photoInput.click());
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.style.borderColor = 'var(--rust)'; });
+  dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = ''; });
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.style.borderColor = '';
+    if(e.dataTransfer.files && e.dataTransfer.files[0]) loadPhoto(e.dataTransfer.files[0]);
+  });
+  photoInput.addEventListener('change', e => {
+    if(e.target.files && e.target.files[0]) loadPhoto(e.target.files[0]);
+  });
+
+  function loadPhoto(file){
+    if(!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      const img = new Image();
+      img.onload = function(){
+        const MAX_W = 640;
+        const scale = Math.min(1, MAX_W / img.width);
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        photoCanvas.width = w;
+        photoCanvas.height = h;
+        ctx.drawImage(img, 0, 0, w, h);
+        originalImageData = ctx.getImageData(0,0,w,h);
+        canvasWrap.style.display = '';
+        toleranceRow.style.display = 'flex';
+        dropZone.style.display = 'none';
+        resetPhotoBtn.disabled = false;
+        downloadPhotoBtn.disabled = false;
+        savePhotoLookBtn.disabled = false;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  toleranceSlider.addEventListener('input', () => { toleranceVal.textContent = toleranceSlider.value; });
+
+  photoCanvas.addEventListener('click', evt => {
+    if(!loadedColor){ flashHint(); return; }
+    const rect = photoCanvas.getBoundingClientRect();
+    const scaleX = photoCanvas.width / rect.width;
+    const scaleY = photoCanvas.height / rect.height;
+    const x = Math.floor((evt.clientX - rect.left) * scaleX);
+    const y = Math.floor((evt.clientY - rect.top) * scaleY);
+    floodFill(x, y, loadedColor.hex, parseInt(toleranceSlider.value,10));
+    markPainted();
+  });
+
+  function floodFill(startX, startY, fillHex, tolerance){
+    const w = photoCanvas.width, h = photoCanvas.height;
+    if(startX < 0 || startY < 0 || startX >= w || startY >= h) return;
+    const imgData = ctx.getImageData(0,0,w,h);
+    const data = imgData.data;
+    const startIdx = (startY*w + startX) * 4;
+    const sr = data[startIdx], sg = data[startIdx+1], sb = data[startIdx+2];
+    const [fr,fg,fb] = hexToRgb(fillHex);
+    const tolSq = tolerance*tolerance*3;
+
+    const visited = new Uint8Array(w*h);
+    const stack = [[startX,startY]];
+
+    while(stack.length){
+      const [x,y] = stack.pop();
+      if(x<0||x>=w||y<0||y>=h) continue;
+      const vIdx = y*w+x;
+      if(visited[vIdx]) continue;
+      const idx = vIdx*4;
+      const dr = data[idx]-sr, dg = data[idx+1]-sg, db = data[idx+2]-sb;
+      if((dr*dr+dg*dg+db*db) > tolSq) continue;
+      visited[vIdx] = 1;
+      data[idx]=fr; data[idx+1]=fg; data[idx+2]=fb; data[idx+3]=255;
+      stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+    }
+    ctx.putImageData(imgData,0,0);
+  }
+
+  resetPhotoBtn.addEventListener('click', () => {
+    if(originalImageData) ctx.putImageData(originalImageData,0,0);
+  });
+
+  downloadPhotoBtn.addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = photoCanvas.toDataURL('image/png');
+    a.download = 'precision-paint-pros-photo.png';
+    a.click();
+  });
+
+  savePhotoLookBtn.addEventListener('click', () => {
+    saveLook({ mode:'photo', dataURL: photoCanvas.toDataURL('image/png') });
+  });
+
+  /* ---------------- GALLERY ---------------- */
+  const looks = [];
+  const galleryGrid = document.getElementById('galleryGrid');
+  const galleryEmpty = document.getElementById('galleryEmpty');
+
+  function saveLook(look){
+    look.id = Date.now();
+    looks.unshift(look);
+    renderGallery();
+    setStep(3);
+  }
+
+  function removeLook(id){
+    const idx = looks.findIndex(l => l.id === id);
+    if(idx > -1) looks.splice(idx,1);
+    renderGallery();
+  }
+
+  function renderGallery(){
+    galleryGrid.innerHTML = '';
+    galleryEmpty.style.display = looks.length ? 'none' : '';
+    looks.forEach((look, i) => {
+      const card = document.createElement('button');
+      card.className = 'look-card';
+      let previewHtml = '';
+      if(look.mode === 'house'){
+        previewHtml = `<div class="look-preview">${Object.values(look.colors).map(c=>`<span style="background:${c}"></span>`).join('')}</div>`;
+      } else {
+        previewHtml = `<div class="look-preview"><img src="${look.dataURL}" alt="Saved photo look"></div>`;
+      }
+      card.innerHTML = `${previewHtml}<div class="look-meta"><span>Look ${looks.length - i}</span><button type="button" data-id="${look.id}" title="Remove">✕</button></div>`;
+      card.addEventListener('click', (e) => {
+        if(e.target.closest('button[data-id]')) return;
+        restoreLook(look);
+      });
+      card.querySelector('button[data-id]').addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeLook(look.id);
+      });
+      galleryGrid.appendChild(card);
+    });
+  }
+
+  function restoreLook(look){
+    if(look.mode === 'house'){
+      tabHouse.click();
+      Object.keys(look.colors).forEach(region => paintRegion(region, look.colors[region]));
+    } else {
+      tabPhoto.click();
+      const img = new Image();
+      img.onload = function(){
+        photoCanvas.width = img.width;
+        photoCanvas.height = img.height;
+        ctx.drawImage(img,0,0);
+        canvasWrap.style.display = '';
+        toleranceRow.style.display = 'flex';
+        dropZone.style.display = 'none';
+        resetPhotoBtn.disabled = false;
+        downloadPhotoBtn.disabled = false;
+        savePhotoLookBtn.disabled = false;
+      };
+      img.src = look.dataURL;
+    }
+  }
+
+  renderGallery();
+})();
+</script>
+</body>
+</html>
